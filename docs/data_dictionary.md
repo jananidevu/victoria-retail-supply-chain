@@ -11,6 +11,17 @@ raw ABS workbooks in `data/raw/`. Money values are Australian dollars, millions,
 | `850103.xlsx` | Table 3 | Retail turnover by state, monthly (original, seasonally adjusted, trend) |
 | `850109.xlsx` | Table 9 | Retail turnover by state, chain volume measures, quarterly |
 | `8501021.xlsx` | Table 21 | Online retail turnover, Australia, monthly (experimental series) |
+| `port_of_melbourne_monthly_teu.csv` | – | Port of Melbourne container trade, extracted from 120 monthly PDF trade reports (see below) |
+
+### `port_of_melbourne_monthly_teu.csv`
+| Column | Description |
+|---|---|
+| month | First day of the month |
+| full_overseas_imports_teu | Full containers imported from overseas (TEU) |
+| full_overseas_exports_teu | Full containers exported overseas (TEU) |
+| total_full_teu | All full containers incl. Bass Strait and coastal (TEU) |
+| total_empty_teu | Empty containers (TEU) |
+| total_containers_teu | Full + empty (TEU) |
 
 ## Processed files (`data/processed/`)
 

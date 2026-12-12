@@ -1,6 +1,6 @@
 # Project Scope: Victorian Retail Demand & Peak-Season Workforce Planning
 
-**Author:** Janani Devu · **Version:** 2.0 (December 2026) · **Status:** Complete
+**Author:** Janani Devu · **Version:** 2.1 (December 2026) · **Status:** Complete
 
 ---
 
@@ -35,6 +35,7 @@ categories, and **how much money** a forecast-led labour plan saves compared wit
 | Q5 | Which forecasting method is accurate enough to plan labour on? | Notebook 03 |
 | Q6 | What weekly headcount does an apparel DC need, and what does each staffing strategy cost? | Notebook 04 |
 | Q7 | Is the recommendation robust to the uncertain assumptions? | Notebook 04 (sensitivity) |
+| Q8 | How far ahead of sales do import containers arrive, and what does that mean for DC storage and receiving labour? | Notebook 05 |
 
 ## 4. Scope
 
@@ -46,10 +47,10 @@ categories, and **how much money** a forecast-led labour plan saves compared wit
 - Three forecasting models with rolling-origin back-testing
 - Weekly workforce simulation for one representative apparel DC, with three staffing strategies and a sensitivity analysis
 - An interactive Streamlit planning tool
+- Port of Melbourne monthly container imports (Nov 2016 – Oct 2026), extracted from 120 PDF trade reports
 
 **Out of scope**
 - Data from any real company or site (the DC scenario is illustrative)
-- Inbound freight / container data (planned extension, see §8)
 - Store-level, SKU-level or daily demand
 - Rostering individual shifts, award interpretation, payroll
 
@@ -61,6 +62,7 @@ categories, and **how much money** a forecast-led labour plan saves compared wit
 | | 3 – by state, current prices | Monthly | Apr 1982 – Jun 2025 | CC BY 4.0 |
 | | 9 – by state, chain volume measures | Quarterly | Sep 1983 – Jun 2025 | CC BY 4.0 |
 | | 21 – online retail turnover (experimental) | Monthly | Jul 2013 – Jun 2025 | CC BY 4.0 |
+| Port of Melbourne *Monthly Trade Reports* | Container trade (TEU) | Monthly | Nov 2016 – Oct 2026 | Public reports |
 
 The ABS ceased this publication with the June 2025 release, so that is the latest data available.
 
@@ -92,6 +94,6 @@ The ABS ceased this publication with the June 2025 release, so that is the lates
   swap in the site's own order history; the code is written so that only the input series changes.
 - **Weekly phasing:** apart from Black Friday, demand within a month is assumed flat.
 - **Illustrative costs:** labour and lateness costs are realistic but not taken from a real site.
-- **Extensions:** add Port of Melbourne container imports to measure how far ahead inbound freight leads retail
-  demand; use the ABS Monthly Household Spending Indicator to extend the series past June 2025; publish the
+- **Port data** covers all containerised imports through Melbourne, not one retailer's supply chain.
+- **Extensions:** use the ABS Monthly Household Spending Indicator to extend the series past June 2025; publish the
   planner on Streamlit Community Cloud.

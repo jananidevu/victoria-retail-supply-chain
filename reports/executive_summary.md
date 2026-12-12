@@ -1,6 +1,6 @@
 # Executive summary: Peak-season labour planning for a Melbourne apparel DC
 
-*For: Site Operations Manager · Prepared by: Janani Devu · Based on ABS retail data to June 2025*
+*For: Site Operations Manager · Prepared by: Janani Devu · Based on ABS retail data to June 2025 and Port of Melbourne data to October 2026*
 
 ## The problem
 Each year the peak arrives before the extra labour does. Casuals are booked once orders start backing up, they arrive
@@ -14,7 +14,10 @@ two weeks later, need training, and are then kept on into a quieter December.
    warehouse dispatch (2–4 weeks ahead of sales), that means about **+35% workload in November and +22% in December**.
    The pattern has barely changed in 15 years, and a Holt-Winters forecast predicts it with about 2% average monthly error for total retail
    (3.4% for clothing).
-3. **Real growth is slower than sales suggest.** Victorian retail grew about 5% a year in dollars since 2019 but only
+3. **Stock arrives about two months before it sells.** Import containers at the Port of Melbourne peak in
+   September–October. An apparel DC builds up about 2.3 extra weeks of stock by late October, so receiving and
+   storage peak *before* picking does.
+4. **Real growth is slower than sales suggest.** Victorian retail grew about 5% a year in dollars since 2019 but only
    about 1.7% a year in volume. Plan headcount on units, not sales dollars.
 
 ## Recommendation
@@ -22,7 +25,8 @@ two weeks later, need training, and are then kept on into a quieter December.
 |---|---|
 | **July** | Lock the annual plan: ~62 permanent pickers (12m units/yr scenario) |
 | **Early September** | Brief the labour-hire agency on peak numbers by week |
-| **October** | First casuals start (≈ 7–8 FTE); train before volume rises |
+| **August** | Clear overflow storage before containers peak |
+| **September–October** | Receiving and put-away peak; first picking casuals start (≈ 7–8 FTE); cross-train receivers to pick |
 | **1–21 November** | Ramp to ≈ 21 casual FTE |
 | **Black Friday week + following week** | Peak at ≈ 43 → 59 casual FTE |
 | **December** | Step down to ≈ 11 casual FTE; release by Christmas |
