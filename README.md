@@ -1,82 +1,153 @@
-# Victorian Retail Demand & Peak-Season Planning for Warehouses
+# 📦 Victorian Retail Demand & Peak-Season Workforce Planning
 
-**Using 40+ years of ABS retail data to tell a Melbourne distribution centre when to hire, when to ramp up, and when to schedule leave.**
+**How many pickers does a Melbourne distribution centre need each week, and when should it start hiring for Black Friday?**
+An end-to-end analytics project: 43 years of ABS retail data → seasonality & Black Friday analysis → back-tested
+forecasts → a costed weekly labour plan → an interactive planning app.
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-data%20wrangling-150458?logo=pandas)
 ![statsmodels](https://img.shields.io/badge/statsmodels-forecasting-4B8BBE)
-![Data](https://img.shields.io/badge/Data-ABS%208501.0-0B5394)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-pytest%20passing-2ea44f)
+![Data](https://img.shields.io/badge/data-ABS%208501.0-0B5394)
 
 ---
 
-## Why this project
+## 1. Why I built this
 
-I work part-time in a retail distribution centre in Melbourne. Every year the same thing happens: volume
-builds in October, explodes in November, and the floor is short-staffed because extra labour was booked too late.
+I work part-time in a retail distribution centre in Melbourne. Every year I watch the same thing happen. Volume
+climbs in October and explodes after Black Friday. The floor is short-staffed for weeks while casuals are recruited
+and trained, and by mid-December there are more people than work.
 
-Warehouses feel retail demand *before* shoppers do, because stock has to be picked and dispatched weeks ahead
-of the sale. So I asked: **can public retail data tell a warehouse exactly when its peak starts, how big it
-gets, and how far ahead to plan?**
+That isn't bad luck. It's a **planning problem**, and planning problems can be solved with data. I wanted to answer
+the questions my site manager actually asks, using only public data, and to turn the answer into something a manager
+could use the next morning.
 
-## Key findings
+## 2. The business problem
 
-| | Finding | What a warehouse should do |
-|---|---|---|
-| 📈 | **December sales are ~26% above an average month** for total Victorian retail, ~1.5x for clothing and ~1.4x for electronics. | Plan for roughly **+35% outbound volume in November and +20–25% in December** at an apparel DC. |
-| 🛒 | **The peak has moved earlier.** Since 2019, November's share of the Christmas peak has risen from ~41% to 46–48% for electronics and from ~40% to ~44% for clothing (Black Friday). | Start the peak build in **October**, with Black Friday orders dispatched by mid-November. |
-| 📉 | **February is the quietest month** in every retail category. | Schedule leave, stocktakes and racking maintenance in **January–February**. |
-| 🧥 | **Mid-year bumps:** electronics jumps in June (EOFY sales) and clothing lifts in April–May (winter range). | Plan a smaller **mid-year ramp-up**, not just a Christmas plan. |
-| 🔮 | **The pattern is predictable.** A Holt-Winters model forecast total retail with ~3.4% average monthly error on a 12-month backtest, beating a "same month last year" baseline. | Seasonal forecasts are reliable enough to book **labour hire 6–8 weeks ahead**. |
+| | |
+|---|---|
+| **Stakeholder** | Operations manager of a Melbourne retail DC (apparel) |
+| **Decision** | Weekly permanent vs casual picker headcount, and when to start booking peak labour |
+| **Cost of getting it wrong** | Late orders and overtime during the peak; paying idle casuals afterwards |
+| **Success looks like** | A week-by-week plan that ships on time at lower cost than reactive hiring |
 
-## Visual highlights
+Full scope, assumptions and success criteria: **[docs/project_scope.md](docs/project_scope.md)**
 
-**Every category peaks in December, and some much harder than others**
+## 3. Results at a glance
+
+| Question | Answer |
+|---|---|
+| When is peak season? | **December sales are 1.26x an average month** (clothing 1.5x, department stores 1.7x). February is the quietest month in every category. |
+| Has Black Friday moved the peak? | **Yes.** Since 2019 November's share of the Christmas peak rose from ~41% to 46–48% for electronics and from ~40% to ~44% for clothing. For a warehouse, the peak now **starts in early November.** |
+| Is retail really growing? | **Much less than it looks.** Dollars grew ~5%/yr since 2019 but **real volume only ~1.7%/yr**. Plan capacity on units, not sales. |
+| What about online? | Online rose from **2% to 12%** of Australian retail (2013–2025), and **online peaks in November**, not December. |
+| Can we forecast it? | **Holt-Winters halves the error** of a "same month last year" guess: 1.9% vs 4.4% monthly error for total retail, across 6 back-tested years. |
+| What should the DC do? | Book casuals **ahead from the forecast**, starting in October. This saves **~7% a year vs reactive hiring (~20% of peak-quarter cost)** and **20% vs a flat team**, with zero late orders. |
+
+## 4. Key visuals
+
+**Sales in dollars vs real volume.** Most post-COVID "growth" is inflation, not more boxes to pick.
+
+![Dollars vs volume](images/01_dollars_vs_volume.png)
+
+**Every category peaks in December, some much harder than others**
 
 ![Seasonality heatmap](images/02_seasonality_heatmap.png)
 
-**November is taking a bigger share of the Christmas peak (Black Friday effect)**
+**Black Friday is pulling the peak into November**
 
-![Black Friday shift](images/04_black_friday_shift.png)
+![Black Friday shift](images/03_black_friday_shift.png)
 
-**What that means for an apparel distribution centre's workload**
+**Forecast accuracy across 6 back-tested financial years**
 
-![Apparel DC workload](images/07_apparel_dc_workload.png)
+![Model comparison](images/05_forecast_model_comparison.png)
 
-**12-month forecast of Victorian retail turnover**
+**The forecast-led labour plan, and the backlog it avoids**
 
-![Forecast](images/06_forecast_total.png)
+![Workforce plan](images/07_workforce_plan.png)
 
-More charts (annual growth, pre- vs post-COVID seasonality, trend/seasonal decomposition) are in the
-[notebook](notebooks/01_victoria_retail_peak_season_analysis.ipynb).
+## 5. The Peak Season Planner app
 
-## Approach
+An interactive Streamlit tool. A manager picks their product category, DC size, pick rate and labour costs, and gets a
+weekly casual booking schedule, a cost comparison of three staffing strategies and a downloadable CSV.
 
-1. **Data cleaning:** parsed the ABS time-series workbook (metadata rows plus 189 series) and kept the 21
-   Victorian industry series from April 1982 onwards. I then reshaped it into a tidy long table.
-2. **Seasonal index:** divided each month by its centred 12-month moving average and averaged the result by
-   month. This removes growth and inflation so months can be compared fairly. I compared 2015–2019 with
-   2022 onwards.
-3. **Black Friday test:** tracked November's share of November + December turnover each year, by industry.
-4. **Decomposition:** STL decomposition (robust, log scale) to separate trend from seasonality.
-5. **Forecasting:** Holt-Winters exponential smoothing (damped additive trend, multiplicative seasonality),
-   backtested on a 12-month holdout against a seasonal-naive benchmark.
-6. **Warehouse translation:** converted the sales seasonal index into an outbound workload index, assuming
-   dispatch runs 2–4 weeks ahead of sales. I then classified each month as *Quiet / Normal / Ramp-up / Peak*.
+![Peak Season Planner](images/09_peak_season_planner_app.png)
+
+```bash
+streamlit run app/peak_season_planner.py
+```
+
+## 6. Approach
+
+| Stage | Notebook | What I did |
+|---|---|---|
+| **1. Data preparation** | [01_data_preparation](notebooks/01_data_preparation.ipynb) | Parsed 4 ABS workbooks with a reusable loader. Ran 7 quality checks (gaps, duplicates, reconciliation between tables, online ≤ total). Saved tidy CSVs. |
+| **2. Demand patterns** | [02_demand_patterns](notebooks/02_demand_patterns.ipynb) | Compared current-price vs chain-volume growth. Built a seasonal index by industry, tested for the Black Friday shift, and analysed online growth and seasonality. |
+| **3. Forecasting** | [03_forecasting](notebooks/03_forecasting.ipynb) | Compared seasonal-naive, Holt-Winters and SARIMA with **rolling-origin evaluation** over 6 financial years, measuring both monthly error and Nov+Dec peak error. |
+| **4. Workforce plan** | [04_workforce_plan](notebooks/04_workforce_plan.ipynb) | Converted sales seasonality into weekly DC workload, including a Black Friday spike. Simulated 3 staffing strategies week by week with overtime, backlog and recruitment lag, then ran a sensitivity analysis. |
+
+**What makes this more than a notebook:**
+- Reusable, tested code in [`src/vicretail/`](src/vicretail): ABS loader, seasonality, forecasting, workforce simulation (`pytest`: 6 tests).
+- Honest model evaluation: rolling-origin back-tests, with COVID years excluded as test periods and explained.
+- Business translation: findings expressed as headcount, dates and dollars.
+- A one-page **[executive summary](reports/executive_summary.md)** written for a site manager.
+
+## 7. Recommendations for a Melbourne apparel DC
+
+| When | Action |
+|---|---|
+| July | Set the annual plan: ~62 permanent pickers for a 12m-unit DC |
+| Early September | Brief the labour-hire agency with week-by-week peak numbers |
+| October | First casuals start and are trained before volume rises |
+| November | Ramp to ~21 casual FTE, then **~59 in the week after Black Friday** |
+| December | Step down to ~11 casual FTE and release by Christmas |
+| January–February | Quietest weeks: schedule leave, stocktakes and maintenance |
+
+## 8. Data
+
+| Source | Table | Period |
+|---|---|---|
+| ABS *Retail Trade, Australia* (8501.0) | 11: turnover by state × industry subgroup (monthly) | Apr 1982 – Jun 2025 |
+| | 3: turnover by state (monthly) | Apr 1982 – Jun 2025 |
+| | 9: chain volume measures by state (quarterly) | Sep 1983 – Jun 2025 |
+| | 21: online retail turnover (monthly) | Jul 2013 – Jun 2025 |
+
+The ABS ceased this publication with the June 2025 release, so that is the latest month available.
+Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Column definitions:
+[docs/data_dictionary.md](docs/data_dictionary.md).
+
+## 9. Limitations
+
+- Retail sales are a **proxy** for warehouse volume. A real site would plug in its own order history, and the code is
+  built so only the input series changes.
+- The DC parameters and costs are realistic but **illustrative**, not from a real company. All of them are editable
+  in the app.
+- Within each month (apart from Black Friday), weekly demand is assumed to be even.
+
+## 10. Next steps
+
+- Add **Port of Melbourne container imports** to measure how many weeks inbound freight leads retail demand.
+- Extend the series past June 2025 using the ABS Monthly Household Spending Indicator.
+- Deploy the planner on Streamlit Community Cloud.
 
 ## Repository structure
 
 ```
 victoria-retail-supply-chain/
+├── app/peak_season_planner.py          # Streamlit planning tool
 ├── data/
-│   ├── raw/8501011.xlsx                        # ABS Table 11: retail turnover by state & industry
-│   └── processed/
-│       ├── vic_retail_turnover_monthly.csv     # tidy Victorian series (month, industry, turnover)
-│       └── vic_retail_forecast_12m.csv         # 12-month forecast with approx. 95% range
-├── images/                                     # charts used in this README
-├── notebooks/
-│   └── 01_victoria_retail_peak_season_analysis.ipynb
-├── requirements.txt
-└── README.md
+│   ├── raw/                            # ABS workbooks (Tables 3, 9, 11, 21)
+│   └── processed/                      # tidy CSVs, back-test results, forecast, weekly plan
+├── docs/
+│   ├── project_scope.md                # problem, stakeholders, scope, assumptions, success criteria
+│   └── data_dictionary.md
+├── images/                             # charts used in this README
+├── notebooks/                          # 01 → 04, run in order
+├── reports/executive_summary.md        # one-page summary for a site manager
+├── src/vicretail/                      # reusable, tested Python package
+├── tests/test_vicretail.py
+└── requirements.txt
 ```
 
 ## How to run
@@ -85,30 +156,10 @@ victoria-retail-supply-chain/
 git clone https://github.com/jananidevu/victoria-retail-supply-chain.git
 cd victoria-retail-supply-chain
 pip install -r requirements.txt
-jupyter notebook notebooks/01_victoria_retail_peak_season_analysis.ipynb
+jupyter notebook notebooks/           # run 01 → 04 in order
+streamlit run app/peak_season_planner.py
+pytest -q
 ```
-
-To update with the latest data, download Table 11 from the ABS
-[Retail Trade, Australia](https://www.abs.gov.au/statistics/industry/retail-and-wholesale-trade/retail-trade-australia)
-release, replace `data/raw/8501011.xlsx` and re-run the notebook.
-
-## Limitations
-
-- Turnover is in current dollars, so recent growth includes inflation. The seasonal index is unaffected.
-- Retail sales are a **proxy** for warehouse volume, not a direct measure. The 2–4 week dispatch lead is an
-  assumption that a real DC would calibrate against its own order history.
-- The analysis uses the ABS release I downloaded, with data to June 2025.
-
-## Next steps
-
-- Add Port of Melbourne container data to see how far ahead of retail demand inbound freight peaks.
-- Build a Power BI dashboard on the processed data for operations managers.
-- Use inflation-adjusted (chain volume) series to separate real volume growth from price growth.
-
-## Data source
-
-Australian Bureau of Statistics, *Retail Trade, Australia*, cat. no. 8501.0, Table 11. Licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ---
 
